@@ -327,6 +327,13 @@
   color: #7a0016;
 }
 
+/* Information only: no pass/fail (e.g. the OPS B climb gradient on the Obstacles tab) */
+.check--info {
+  border-color: #4a6fa5;
+  background-color: #e9eff7;
+  color: #1d3557;
+}
+
 .check-figures {
   display: flex;
   flex-wrap: wrap;
@@ -855,4 +862,33 @@
 
 .input-group--converter {
   background-color: #eef1f4;
+}
+
+/* OPS B climb gradient: where the inputs come from, and the working under the result */
+.check-status.check-source {
+  margin: 0 0 0.75rem;
+}
+
+/* Result tile and working left-aligned in the card, in line with the figures above */
+.check > .result-tile {
+  justify-content: flex-start;
+}
+
+.check-note.check-working {
+  margin-top: 0.75rem;
+}
+
+/* Take-off tab: the figures most often needed (TORR, TODR x 1.15) in coloured tiles, like the speeds */
+.check-figures > .key-figure {
+  margin: -0.4rem 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+}
+
+.check-figures > .key-figure--torr {
+  background-color: #d6e6f7;
+}
+
+.check-figures > .key-figure--todr {
+  background-color: #f8dccf;
 }

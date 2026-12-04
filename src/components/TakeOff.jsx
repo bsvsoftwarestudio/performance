@@ -1,12 +1,13 @@
-import { useState } from 'react'
 import SelectField from './SelectField.jsx'
 import GroundRollTable from './GroundRollTable.jsx'
 import CorrectionsTable from './CorrectionsTable.jsx'
 import SpeedGrid from './SpeedGrid.jsx'
 import SpeedTable from './SpeedTable.jsx'
-import C208B_GroundRoll from '../utilities/groundroll.js'
 import C208B_Corrections from '../utilities/corrections.js'
 import C208B_Speeds from '../utilities/speeds.js'
+import OpsBClimbCard from './OpsBClimbCard.jsx'
+import { calculateTakeoffRun } from '../utilities/takeoffRun.js'
+import { calculateObstacleDisplacement, obstacleInclination } from '../utilities/obstacleCalculator.js'
 import { range } from '../utilities/range.js'
 import { TEMPERATURES, WINDS } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda as limitToda } from '../utilities/limits.js'
@@ -25,28 +26,33 @@ const INERTIAL_SEPARATOR = [
   { value: 'bypass', label: 'Bypass (+3%)' },
 ]
 
-function TakeOff({ tora, toda, pressureAltitude, slopePercent, applyWindFactors }) {
-  const [weight, setWeight] = useState(4111)
-  const [temperature, setTemperature] = useState(30)
-  const [surface, setSurface] = useState('tarmac')
-  const [wind, setWind] = useState(0)
-  const [inertialSeparator, setInertialSeparator] = useState('normal')
+function TakeOff({
+  tora,
+  toda,
+  pressureAltitude,
+  slopePercent,
+  applyWindFactors,
+  takeoffInputs,
+  onTakeoffInputChange,
+  obstacleInputs,
+}) {
+  // Inputs are kept in App so the Obstacles tab can use the same TORR
+  const { weight, temperature, surface, wind, inertialSeparator } = takeoffInputs
+  const setWeight = onTakeoffInputChange('weight')
+  const setTemperature = onTakeoffInputChange('temperature')
+  const setSurface = onTakeoffInputChange('surface')
+  const setWind = onTakeoffInputChange('wind')
+  const setInertialSeparator = onTakeoffInputChange('inertialSeparator')
 
   let result = null
   let corrections = null
   let torr = null
   let error = null
   try {
-    result = C208B_GroundRoll.calculate(weight, pressureAltitude, temperature)
-    corrections = C208B_Corrections.calculate({
-      slopeDeg: C208B_Corrections.percentToDegrees(slopePercent),
-      headwindKt: Math.max(wind, 0),
-      tailwindKt: Math.max(-wind, 0),
-      surface,
-      inertialSeparatorBypass: inertialSeparator === 'bypass',
-      applyWindFactors,
-    })
-    torr = corrections.apply(result.groundRoll)
+    const run = calculateTakeoffRun({ ...takeoffInputs, pressureAltitude, slopePercent, applyWindFactors })
+    result = run.result
+    corrections = run.corrections
+    torr = run.torr
   } catch (e) {
     error = e.message
   }
@@ -70,6 +76,14 @@ function TakeOff({ tora, toda, pressureAltitude, slopePercent, applyWindFactors 
   if (torrWithinLimit && todaStatus === 'ok') verdict = 'ok'
   else if (torrWithinLimit && todaStatus === 'vx20') verdict = 'vx20'
   const speeds = verdict === 'nogo' ? null : C208B_Speeds.lookup(weight)
+  // Vx20 departure gradient: climb gradient needed to clear the obstacle entered on the Obstacles tab.
+  // Always shown (whatever the verdict) whenever TORR can be calculated.
+  let obstacleHeight = null
+  try {
+    obstacleHeight = calculateObstacleDisplacement(obstacleInputs.distance, obstacleInclination(obstacleInputs)).height
+  } catch {
+    obstacleHeight = null
+  }
   // Acceleration check point: 50% of TORR (rounded down, i.e. earlier) at 70% of Vr20 (rounded up, i.e. faster)
   const accelCheckDistance = speeds ? Math.floor(torr / 2) : null
   const accelCheckSpeed = speeds ? Math.ceil((speeds.speeds.Vr20 * 7) / 10) : null
@@ -137,7 +151,7 @@ function TakeOff({ tora, toda, pressureAltitude, slopePercent, applyWindFactors 
                 <dt>Correction factor</dt>
                 <dd>× {corrections.factor.toFixed(3)}</dd>
               </div>
-              <div>
+              <div className="key-figure key-figure--torr">
                 <dt>Take-off run required (TORR)</dt>
                 <dd>{torr} m</dd>
                 <dd className="check-formula">TORR = ground roll × correction factor</dd>
@@ -177,7 +191,7 @@ function TakeOff({ tora, toda, pressureAltitude, slopePercent, applyWindFactors 
                 <dd>{todr} m</dd>
                 <dd className="check-formula">TODR = TORR × {TODR_FACTOR}</dd>
               </div>
-              <div>
+              <div className="key-figure key-figure--todr">
                 <dt>TODR × {TODA_MARGIN}</dt>
                 <dd>{Math.ceil(todrWithMargin)} m</dd>
               </div>
@@ -247,6 +261,10 @@ function TakeOff({ tora, toda, pressureAltitude, slopePercent, applyWindFactors 
             )}
           </div>
         </>
+      )}
+
+      {!error && obstacleHeight !== null && (
+        <OpsBClimbCard height={obstacleHeight} distance={obstacleInputs.distance} tora={tora} torr={torr} />
       )}
 
       <details className="reference-section">

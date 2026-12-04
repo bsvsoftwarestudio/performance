@@ -3,7 +3,7 @@ import SelectField from './SelectField.jsx'
 import ModeSwitch from './ModeSwitch.jsx'
 import SlopeConverter from './SlopeConverter.jsx'
 import ResultTile from './ResultTile.jsx'
-import { calculateObstacleDisplacement, degToPercent, percentToDeg } from '../utilities/obstacleCalculator.js'
+import { calculateObstacleDisplacement, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
 import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda } from '../utilities/limits.js'
 
@@ -83,17 +83,18 @@ function LandingCard({ title, rule, displacement, lda }) {
   )
 }
 
-function Obstacle() {
+// The obstacle inputs are kept in App so the Take-off tab can use the same obstacle (OPS B climb gradient)
+function Obstacle({ obstacleInputs, onObstacleInputChange }) {
   // TORA, TODA and LDA all start from the surveyed length
   const [surveyedLength, setSurveyedLength] = useState(1000)
-  const [distance, setDistance] = useState(400)
-  const [inputMode, setInputMode] = useState('inclination')
-  const [measuredInclination, setMeasuredInclination] = useState(1)
-  const [measuredHeight, setMeasuredHeight] = useState(7)
+  const { distance, inputMode, measuredInclination, measuredHeight } = obstacleInputs
+  const setDistance = onObstacleInputChange('distance')
+  const setInputMode = onObstacleInputChange('inputMode')
+  const setMeasuredInclination = onObstacleInputChange('measuredInclination')
+  const setMeasuredHeight = onObstacleInputChange('measuredHeight')
 
   // In height mode the inclination is worked out from the height and distance
-  const inclination =
-    inputMode === 'height' ? percentToDeg((measuredHeight / distance) * 100) : measuredInclination
+  const inclination = obstacleInclination(obstacleInputs)
 
   let result = null
   let error = null
@@ -191,8 +192,7 @@ function Obstacle() {
         </div>
       ) : (
         <>
-          <h3 className="obstacle-heading">Take-off</h3>
-          <p className="check-note">OPS B 7.4.3.1: still a work in progress.</p>
+          <h3 className="obstacle-heading">Airstrip length reduction for take-off</h3>
 
           <div className={`check ${cardClass(obstacleTora, takeoff.displacementRequired)}`} aria-live="polite">
             <p className="check-title">OPS C 6.1.5</p>
@@ -251,7 +251,7 @@ function Obstacle() {
             )}
           </div>
 
-          <h3 className="obstacle-heading">Landing</h3>
+          <h3 className="obstacle-heading">Airstrip length reductions for landing</h3>
           <LandingCard
             title="OPS B 7.9.2 b"
             rule="3.5% line from the top of the obstacle to the runway surface."
