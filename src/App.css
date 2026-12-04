@@ -327,6 +327,13 @@
   color: #7a0016;
 }
 
+/* Information only: no pass/fail (e.g. the OPS B climb gradient on the Obstacles tab) */
+.check--info {
+  border-color: #4a6fa5;
+  background-color: #e9eff7;
+  color: #1d3557;
+}
+
 .check-figures {
   display: flex;
   flex-wrap: wrap;
@@ -683,6 +690,60 @@
   font-style: italic;
 }
 
+/* Obstacle tab: a calculated result (obstacle height, inclination, converted slope),
+   centred in its block in a coloured tile styled like the speeds */
+.result-tile {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 0;
+}
+
+.result-tile > div {
+  min-width: 10rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  background-color: #fde7c8;
+  text-align: center;
+}
+
+.result-tile dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.result-tile dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.result-tile-secondary {
+  font-weight: 400;
+}
+
+/* Obstacle block: stretched to the height of the left column, so the result fills the space
+   under the dropdowns and sits halfway between the last dropdown and the bottom of the block */
+.input-group--with-result {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group--with-result > .result-tile {
+  flex: 1;
+  align-items: center;
+  /* Equal 1rem gaps above and below; the negative margin cancels the block's bottom padding */
+  margin: 0 0 -1rem;
+  padding: 1rem 0;
+}
+
+/* Wide screens, where the block is stretched: the extra 1rem below (2rem vs 1rem above)
+   nudges the tile 0.5rem above true centre, which looks centred to the eye */
+@media (min-width: 40rem) {
+  .input-group--with-result > .result-tile {
+    padding-bottom: 2rem;
+  }
+}
+
 /* Two dropdowns side by side on wider screens */
 @media (min-width: 40rem) {
   .fields--pair {
@@ -755,4 +816,170 @@
   margin: 0;
   font-size: 2rem;
   font-weight: 800;
+}
+
+/* Obstacle tab: left/right switch between measuring the inclination or the height */
+.mode-switch {
+  display: flex;
+  clear: both;
+  margin-bottom: 0.75rem;
+  border: 2px solid var(--color-theme);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-switch-option {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background-color: #fff;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-theme);
+  cursor: pointer;
+}
+
+.mode-switch-option + .mode-switch-option {
+  border-left: 2px solid var(--color-theme);
+}
+
+.mode-switch-option[aria-pressed='true'] {
+  background-color: var(--color-theme);
+  color: #fff;
+}
+
+.mode-switch-option:focus-visible {
+  outline: 2px solid var(--color-theme);
+  outline-offset: 2px;
+}
+
+/* Obstacle tab: airstrip dimensions and the converter stacked in one column */
+.input-column {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.input-group--converter {
+  background-color: #eef1f4;
+}
+
+/* OPS B climb gradient: where the inputs come from, and the working under the result */
+.check-status.check-source {
+  margin: 0 0 0.75rem;
+}
+
+/* Result tile and working left-aligned in the card, in line with the figures above */
+.check > .result-tile {
+  justify-content: flex-start;
+}
+
+/* Vx20 block: required and achievable gradients side by side (stacked when narrow) */
+.result-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.result-tiles > .result-tile--achievable > div {
+  background-color: #d6e6f7;
+}
+
+/* Vx20 climb gradient graph (reference), redrawn from Ops Manual 7.10.
+   Scrolls sideways on narrow screens so the labels stay readable. */
+.climb-chart-wrap {
+  overflow-x: auto;
+}
+
+.climb-chart {
+  display: block;
+  width: 100%;
+  min-width: 40rem;
+  height: auto;
+  background-color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.climb-chart-grid line {
+  stroke: #000;
+  stroke-width: 1;
+}
+
+.climb-chart-line {
+  fill: none;
+  stroke: #000;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.climb-chart-line--thin {
+  stroke-width: 1.5;
+}
+
+.climb-chart-reference {
+  stroke: #000;
+  stroke-width: 4;
+}
+
+.climb-chart-example {
+  fill: none;
+  stroke: #a6a6a6;
+  stroke-width: 3.5;
+}
+
+.climb-chart text {
+  fill: #000;
+  font-size: 18px;
+}
+
+.climb-chart-titles text {
+  font-size: 23px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.climb-chart-titles .climb-chart-reference-label {
+  font-size: 18px;
+  font-style: italic;
+}
+
+.climb-chart-axis text {
+  text-anchor: middle;
+}
+
+.climb-chart-axis .climb-chart-axis-y {
+  font-size: 21px;
+  text-anchor: end;
+}
+
+.climb-chart-axis-titles text {
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.climb-chart .climb-chart-label {
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+
+.check-note.check-working {
+  margin-top: 0.75rem;
+}
+
+/* Take-off tab: the figures most often needed (TORR, TODR x 1.15) in coloured tiles, like the speeds */
+.check-figures > .key-figure {
+  margin: -0.4rem 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+}
+
+.check-figures > .key-figure--torr {
+  background-color: #d6e6f7;
+}
+
+.check-figures > .key-figure--todr {
+  background-color: #f8dccf;
 }

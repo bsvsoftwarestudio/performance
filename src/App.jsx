@@ -3,6 +3,8 @@ import TakeOff from './components/TakeOff.jsx'
 import Landing from './components/Landing.jsx'
 import Obstacle from './components/Obstacle.jsx'
 import CommonSettings from './components/CommonSettings.jsx'
+import { DEFAULT_TAKEOFF_INPUTS } from './utilities/takeoffRun.js'
+import { DEFAULT_OBSTACLE_INPUTS } from './utilities/obstacleCalculator.js'
 import './App.css'
 
 const TABS = [
@@ -26,6 +28,12 @@ function App() {
   // Settings shared by all tabs
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const updateSetting = (key) => (value) => setSettings((current) => ({ ...current, [key]: value }))
+  // Take-off tab inputs, kept here so the Obstacles tab can use the same TORR
+  const [takeoffInputs, setTakeoffInputs] = useState(DEFAULT_TAKEOFF_INPUTS)
+  const updateTakeoffInput = (key) => (value) => setTakeoffInputs((current) => ({ ...current, [key]: value }))
+  // Obstacles tab inputs, kept here so the Take-off tab can use the same obstacle (OPS B climb gradient)
+  const [obstacleInputs, setObstacleInputs] = useState(DEFAULT_OBSTACLE_INPUTS)
+  const updateObstacleInput = (key) => (value) => setObstacleInputs((current) => ({ ...current, [key]: value }))
 
   const handleKeyDown = (event) => {
     const index = TABS.findIndex((tab) => tab.id === activeTab)
@@ -105,7 +113,13 @@ function App() {
             className="tab-panel"
             hidden={id !== activeTab}
           >
-            <Component {...settings} />
+            <Component
+              {...settings}
+              takeoffInputs={takeoffInputs}
+              onTakeoffInputChange={updateTakeoffInput}
+              obstacleInputs={obstacleInputs}
+              onObstacleInputChange={updateObstacleInput}
+            />
           </div>
         ))}
       </main>

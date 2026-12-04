@@ -126,7 +126,21 @@ function calculateGoverningObstacle(obstacles, options = {}) {
   };
 }
  
+/** Obstacles tab inputs. Kept in App so the Take-off tab (OPS B climb gradient) can use the same obstacle. */
+const DEFAULT_OBSTACLE_INPUTS = {
+  distance: 400, // m from the threshold
+  inputMode: 'inclination', // what was measured: 'inclination' or 'height'
+  measuredInclination: 1, // deg
+  measuredHeight: 7, // m
+};
+
+/** Inclination (deg) of the obstacle: as measured, or worked out from the measured height and distance. */
+const obstacleInclination = ({ distance, inputMode, measuredInclination, measuredHeight }) =>
+  inputMode === "height" ? percentToDeg((measuredHeight / distance) * 100) : measuredInclination;
+
 export {
+  DEFAULT_OBSTACLE_INPUTS,
+  obstacleInclination,
   calculateObstacleDisplacement,
   calculateGoverningObstacle,
   degToPercent,

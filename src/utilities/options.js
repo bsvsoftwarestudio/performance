@@ -25,3 +25,9 @@ export const OBSTACLE_INCLINATIONS = range(-20, 80, 1).map((n) => {
   return { value: deg, label: `${deg.toFixed(1)}° (${degToPercent(deg).toFixed(1)}%)` }
 }).reverse()
 export const OBSTACLE_DISTANCES = range(20, 800, 10).reverse() // m from the threshold
+// Obstacle height above the threshold (m): half metres up to 20 m, then whole metres
+export const OBSTACLE_HEIGHTS = [...range(0, 20, 0.5), ...range(21, 150, 1)].reverse()
+// Degrees/percent converter: 0.1 steps up to 20 degrees and its percent equivalent (tan 20 deg = 36.4%)
+const tenths = (max) => range(0, Math.round(max * 10), 1).map((n) => n / 10)
+export const CONVERTER_DEGREES = tenths(20).reverse()
+export const CONVERTER_PERCENTS = tenths(Math.round(degToPercent(20) * 10) / 10).reverse()

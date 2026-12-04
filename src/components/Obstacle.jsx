@@ -1,10 +1,20 @@
 import { useState } from 'react'
 import SelectField from './SelectField.jsx'
-import { calculateObstacleDisplacement } from '../utilities/obstacleCalculator.js'
-import { OBSTACLE_DISTANCES, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
+import ModeSwitch from './ModeSwitch.jsx'
+import SlopeConverter from './SlopeConverter.jsx'
+import ResultTile from './ResultTile.jsx'
+import { calculateObstacleDisplacement, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
+import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda } from '../utilities/limits.js'
 
 const round = (m) => Math.round(m)
+const toFeet = (m) => Math.round(m / 0.3048)
+
+// What the pilot measured: the inclination (work out the height) or the height (work out the inclination)
+const INPUT_MODES = [
+  { id: 'inclination', label: 'Measured inclination' },
+  { id: 'height', label: 'Measured height' },
+]
 
 // Card colour: red when the obstacle uses up the whole runway, amber when a displacement is needed, otherwise green
 const cardClass = (remaining, displaced) => {
@@ -73,11 +83,18 @@ function LandingCard({ title, rule, displacement, lda }) {
   )
 }
 
-function Obstacle() {
+// The obstacle inputs are kept in App so the Take-off tab can use the same obstacle (OPS B climb gradient)
+function Obstacle({ obstacleInputs, onObstacleInputChange }) {
   // TORA, TODA and LDA all start from the surveyed length
   const [surveyedLength, setSurveyedLength] = useState(1000)
-  const [distance, setDistance] = useState(400)
-  const [inclination, setInclination] = useState(1)
+  const { distance, inputMode, measuredInclination, measuredHeight } = obstacleInputs
+  const setDistance = onObstacleInputChange('distance')
+  const setInputMode = onObstacleInputChange('inputMode')
+  const setMeasuredInclination = onObstacleInputChange('measuredInclination')
+  const setMeasuredHeight = onObstacleInputChange('measuredHeight')
+
+  // In height mode the inclination is worked out from the height and distance
+  const inclination = obstacleInclination(obstacleInputs)
 
   let result = null
   let error = null
@@ -100,25 +117,30 @@ function Obstacle() {
   return (
     <section className="phase">
       <div className="input-groups">
-        <fieldset className="input-group input-group--dimensions">
-          <legend>Airstrip dimensions</legend>
-          <div className="fields">
-            <SelectField
-              id="obstacle-surveyed-length"
-              label="Surveyed length"
-              unit="m"
-              value={surveyedLength}
-              options={RUNWAY_DISTANCES}
-              onChange={setSurveyedLength}
-            />
-          </div>
-          <p className="check-note">
-            TORA, TODA and LDA are calculated from the surveyed length
-          </p>
-        </fieldset>
+        {/* Left column: airstrip dimensions with the degrees/percent converter underneath */}
+        <div className="input-column">
+          <fieldset className="input-group input-group--dimensions">
+            <legend>Airstrip dimensions</legend>
+            <div className="fields">
+              <SelectField
+                id="obstacle-surveyed-length"
+                label="Surveyed length"
+                unit="m"
+                value={surveyedLength}
+                options={RUNWAY_DISTANCES}
+                onChange={setSurveyedLength}
+              />
+            </div>
+            <p className="check-note">
+              TORA, TODA and LDA are calculated from the surveyed length
+            </p>
+          </fieldset>
+          <SlopeConverter />
+        </div>
 
-        <fieldset className="input-group input-group--conditions">
+        <fieldset className="input-group input-group--conditions input-group--with-result">
           <legend>Obstacle</legend>
+          <ModeSwitch label="Obstacle measurement" modes={INPUT_MODES} value={inputMode} onChange={setInputMode} />
           <div className="fields">
             <SelectField
               id="obstacle-distance"
@@ -128,14 +150,39 @@ function Obstacle() {
               options={OBSTACLE_DISTANCES}
               onChange={setDistance}
             />
-            <SelectField
-              id="obstacle-inclination"
-              label="Inclination to top of obstacle"
-              value={inclination}
-              options={OBSTACLE_INCLINATIONS}
-              onChange={setInclination}
-            />
+            {inputMode === 'inclination' ? (
+              <SelectField
+                id="obstacle-inclination"
+                label="Inclination to top of obstacle"
+                value={measuredInclination}
+                options={OBSTACLE_INCLINATIONS}
+                onChange={setMeasuredInclination}
+              />
+            ) : (
+              <SelectField
+                id="obstacle-height"
+                label="Height of obstacle"
+                unit="m"
+                value={measuredHeight}
+                options={OBSTACLE_HEIGHTS}
+                onChange={setMeasuredHeight}
+              />
+            )}
           </div>
+          {result &&
+            (inputMode === 'inclination' ? (
+              <ResultTile
+                label="Obstacle height"
+                value={`${result.height.toFixed(1)} m`}
+                secondary={`${toFeet(result.height)} ft`}
+              />
+            ) : (
+              <ResultTile
+                label="Inclination"
+                value={`${inclination.toFixed(1)}°`}
+                secondary={`${degToPercent(inclination).toFixed(1)}%`}
+              />
+            ))}
         </fieldset>
       </div>
 
@@ -145,8 +192,7 @@ function Obstacle() {
         </div>
       ) : (
         <>
-          <h3 className="obstacle-heading">Take-off</h3>
-          <p className="check-note">OPS B 7.4.3.1: still a work in progress.</p>
+          <h3 className="obstacle-heading">Airstrip length reduction for take-off</h3>
 
           <div className={`check ${cardClass(obstacleTora, takeoff.displacementRequired)}`} aria-live="polite">
             <p className="check-title">OPS C 6.1.5</p>
@@ -205,7 +251,7 @@ function Obstacle() {
             )}
           </div>
 
-          <h3 className="obstacle-heading">Landing</h3>
+          <h3 className="obstacle-heading">Airstrip length reductions for landing</h3>
           <LandingCard
             title="OPS B 7.9.2 b"
             rule="3.5% line from the top of the obstacle to the runway surface."
