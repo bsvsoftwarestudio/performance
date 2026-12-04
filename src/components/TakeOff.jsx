@@ -1,5 +1,6 @@
 import SelectField from './SelectField.jsx'
 import GroundRollTable from './GroundRollTable.jsx'
+import ClimbGradientTable from './ClimbGradientTable.jsx'
 import CorrectionsTable from './CorrectionsTable.jsx'
 import SpeedGrid from './SpeedGrid.jsx'
 import SpeedTable from './SpeedTable.jsx'
@@ -264,7 +265,15 @@ function TakeOff({
       )}
 
       {!error && obstacleHeight !== null && (
-        <OpsBClimbCard height={obstacleHeight} distance={obstacleInputs.distance} tora={tora} torr={torr} />
+        <OpsBClimbCard
+          height={obstacleHeight}
+          distance={obstacleInputs.distance}
+          tora={tora}
+          torr={torr}
+          weight={weight}
+          pressureAltitude={pressureAltitude}
+          temperature={temperature}
+        />
       )}
 
       <details className="reference-section">
@@ -278,6 +287,10 @@ function TakeOff({
       <details className="reference-section">
         <summary>Take-off correction factors (reference)</summary>
         <CorrectionsTable applyWindFactors={applyWindFactors} />
+      </details>
+      <details className="reference-section">
+        <summary>Vx20 climb gradient (reference)</summary>
+        <ClimbGradientTable />
       </details>
     </section>
   )

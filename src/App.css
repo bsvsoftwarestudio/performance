@@ -874,6 +874,24 @@
   justify-content: flex-start;
 }
 
+/* Vx20 block: required and achievable gradients side by side (stacked when narrow) */
+.result-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.result-tiles > .result-tile--achievable > div {
+  background-color: #d6e6f7;
+}
+
+/* Vx20 climb reference: the 3500 kg reference line */
+.reference-table .reference-row td,
+.reference-table .reference-row th {
+  font-weight: 700;
+  background-color: #fff4d6;
+}
+
 .check-note.check-working {
   margin-top: 0.75rem;
 }
