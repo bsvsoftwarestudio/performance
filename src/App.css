@@ -885,11 +885,84 @@
   background-color: #d6e6f7;
 }
 
-/* Vx20 climb reference: the 3500 kg reference line */
-.reference-table .reference-row td,
-.reference-table .reference-row th {
+/* Vx20 climb gradient graph (reference), redrawn from Ops Manual 7.10.
+   Scrolls sideways on narrow screens so the labels stay readable. */
+.climb-chart-wrap {
+  overflow-x: auto;
+}
+
+.climb-chart {
+  display: block;
+  width: 100%;
+  min-width: 40rem;
+  height: auto;
+  background-color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.climb-chart-grid line {
+  stroke: #000;
+  stroke-width: 1;
+}
+
+.climb-chart-line {
+  fill: none;
+  stroke: #000;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.climb-chart-line--thin {
+  stroke-width: 1.5;
+}
+
+.climb-chart-reference {
+  stroke: #000;
+  stroke-width: 4;
+}
+
+.climb-chart-example {
+  fill: none;
+  stroke: #a6a6a6;
+  stroke-width: 3.5;
+}
+
+.climb-chart text {
+  fill: #000;
+  font-size: 18px;
+}
+
+.climb-chart-titles text {
+  font-size: 23px;
   font-weight: 700;
-  background-color: #fff4d6;
+  text-anchor: middle;
+}
+
+.climb-chart-titles .climb-chart-reference-label {
+  font-size: 18px;
+  font-style: italic;
+}
+
+.climb-chart-axis text {
+  text-anchor: middle;
+}
+
+.climb-chart-axis .climb-chart-axis-y {
+  font-size: 21px;
+  text-anchor: end;
+}
+
+.climb-chart-axis-titles text {
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.climb-chart .climb-chart-label {
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
 }
 
 .check-note.check-working {

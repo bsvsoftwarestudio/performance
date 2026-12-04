@@ -1,6 +1,6 @@
 import SelectField from './SelectField.jsx'
 import GroundRollTable from './GroundRollTable.jsx'
-import ClimbGradientTable from './ClimbGradientTable.jsx'
+import ClimbGradientChart from './ClimbGradientChart.jsx'
 import CorrectionsTable from './CorrectionsTable.jsx'
 import SpeedGrid from './SpeedGrid.jsx'
 import SpeedTable from './SpeedTable.jsx'
@@ -289,8 +289,8 @@ function TakeOff({
         <CorrectionsTable applyWindFactors={applyWindFactors} />
       </details>
       <details className="reference-section">
-        <summary>Vx20 climb gradient (reference)</summary>
-        <ClimbGradientTable />
+        <summary>Vx20 climb gradient graph (reference)</summary>
+        <ClimbGradientChart />
       </details>
     </section>
   )
