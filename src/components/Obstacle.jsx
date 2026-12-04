@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import SelectField from './SelectField.jsx'
+import ModeSwitch from './ModeSwitch.jsx'
+import SlopeConverter from './SlopeConverter.jsx'
+import ResultTile from './ResultTile.jsx'
 import { calculateObstacleDisplacement, degToPercent, percentToDeg } from '../utilities/obstacleCalculator.js'
 import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda } from '../utilities/limits.js'
@@ -113,38 +116,30 @@ function Obstacle() {
   return (
     <section className="phase">
       <div className="input-groups">
-        <fieldset className="input-group input-group--dimensions">
-          <legend>Airstrip dimensions</legend>
-          <div className="fields">
-            <SelectField
-              id="obstacle-surveyed-length"
-              label="Surveyed length"
-              unit="m"
-              value={surveyedLength}
-              options={RUNWAY_DISTANCES}
-              onChange={setSurveyedLength}
-            />
-          </div>
-          <p className="check-note">
-            TORA, TODA and LDA are calculated from the surveyed length
-          </p>
-        </fieldset>
+        {/* Left column: airstrip dimensions with the degrees/percent converter underneath */}
+        <div className="input-column">
+          <fieldset className="input-group input-group--dimensions">
+            <legend>Airstrip dimensions</legend>
+            <div className="fields">
+              <SelectField
+                id="obstacle-surveyed-length"
+                label="Surveyed length"
+                unit="m"
+                value={surveyedLength}
+                options={RUNWAY_DISTANCES}
+                onChange={setSurveyedLength}
+              />
+            </div>
+            <p className="check-note">
+              TORA, TODA and LDA are calculated from the surveyed length
+            </p>
+          </fieldset>
+          <SlopeConverter />
+        </div>
 
-        <fieldset className="input-group input-group--conditions">
+        <fieldset className="input-group input-group--conditions input-group--with-result">
           <legend>Obstacle</legend>
-          <div className="mode-switch" role="group" aria-label="Obstacle measurement">
-            {INPUT_MODES.map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                className="mode-switch-option"
-                aria-pressed={inputMode === mode.id}
-                onClick={() => setInputMode(mode.id)}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <ModeSwitch label="Obstacle measurement" modes={INPUT_MODES} value={inputMode} onChange={setInputMode} />
           <div className="fields">
             <SelectField
               id="obstacle-distance"
@@ -173,21 +168,20 @@ function Obstacle() {
               />
             )}
           </div>
-          {result && (
-            <p className="obstacle-height" aria-live="polite">
-              {inputMode === 'inclination' ? (
-                <>
-                  Obstacle height: <strong>{result.height.toFixed(1)} m</strong>
-                  <span className="obstacle-height-secondary"> ({toFeet(result.height)} ft)</span>
-                </>
-              ) : (
-                <>
-                  Inclination: <strong>{inclination.toFixed(1)}°</strong>
-                  <span className="obstacle-height-secondary"> ({degToPercent(inclination).toFixed(1)}%)</span>
-                </>
-              )}
-            </p>
-          )}
+          {result &&
+            (inputMode === 'inclination' ? (
+              <ResultTile
+                label="Obstacle height"
+                value={`${result.height.toFixed(1)} m`}
+                secondary={`${toFeet(result.height)} ft`}
+              />
+            ) : (
+              <ResultTile
+                label="Inclination"
+                value={`${inclination.toFixed(1)}°`}
+                secondary={`${degToPercent(inclination).toFixed(1)}%`}
+              />
+            ))}
         </fieldset>
       </div>
 

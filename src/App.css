@@ -683,19 +683,58 @@
   font-style: italic;
 }
 
-/* Obstacle tab: calculated obstacle height, shown in the Obstacle input block */
-.obstacle-height {
-  margin: 0.75rem 0 0;
-  font-size: 1.05rem;
+/* Obstacle tab: a calculated result (obstacle height, inclination, converted slope),
+   centred in its block in a coloured tile styled like the speeds */
+.result-tile {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 0;
 }
 
-.obstacle-height strong {
-  font-size: 1.25rem;
+.result-tile > div {
+  min-width: 10rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  background-color: #fde7c8;
+  text-align: center;
 }
 
-.obstacle-height-secondary {
-  font-size: 1.25rem;
-  opacity: 0.75;
+.result-tile dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.result-tile dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.result-tile-secondary {
+  font-weight: 400;
+}
+
+/* Obstacle block: stretched to the height of the left column, so the result fills the space
+   under the dropdowns and sits halfway between the last dropdown and the bottom of the block */
+.input-group--with-result {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group--with-result > .result-tile {
+  flex: 1;
+  align-items: center;
+  /* Equal 1rem gaps above and below; the negative margin cancels the block's bottom padding */
+  margin: 0 0 -1rem;
+  padding: 1rem 0;
+}
+
+/* Wide screens, where the block is stretched: the extra 1rem below (2rem vs 1rem above)
+   nudges the tile 0.5rem above true centre, which looks centred to the eye */
+@media (min-width: 40rem) {
+  .input-group--with-result > .result-tile {
+    padding-bottom: 2rem;
+  }
 }
 
 /* Two dropdowns side by side on wider screens */
@@ -805,4 +844,15 @@
 .mode-switch-option:focus-visible {
   outline: 2px solid var(--color-theme);
   outline-offset: 2px;
+}
+
+/* Obstacle tab: airstrip dimensions and the converter stacked in one column */
+.input-column {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.input-group--converter {
+  background-color: #eef1f4;
 }
