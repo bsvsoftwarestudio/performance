@@ -136,6 +136,15 @@ function Obstacle() {
               onChange={setInclination}
             />
           </div>
+          {result && (
+            <p className="obstacle-height" aria-live="polite">
+              Obstacle height: <strong>{result.height.toFixed(1)} m</strong>
+              <span className="obstacle-height-feet">
+                {' '}
+                ({Math.round(result.height / 0.3048)} ft)
+              </span>
+            </p>
+          )}
         </fieldset>
       </div>
 

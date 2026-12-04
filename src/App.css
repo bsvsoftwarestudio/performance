@@ -683,6 +683,21 @@
   font-style: italic;
 }
 
+/* Obstacle tab: calculated obstacle height, shown in the Obstacle input block */
+.obstacle-height {
+  margin: 0.75rem 0 0;
+  font-size: 1.05rem;
+}
+
+.obstacle-height strong {
+  font-size: 1.25rem;
+}
+
+.obstacle-height-feet {
+  font-size: 1.25rem;
+  opacity: 0.75;
+}
+
 /* Two dropdowns side by side on wider screens */
 @media (min-width: 40rem) {
   .fields--pair {
