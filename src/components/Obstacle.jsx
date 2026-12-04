@@ -1,10 +1,17 @@
 import { useState } from 'react'
 import SelectField from './SelectField.jsx'
-import { calculateObstacleDisplacement } from '../utilities/obstacleCalculator.js'
-import { OBSTACLE_DISTANCES, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
+import { calculateObstacleDisplacement, degToPercent, percentToDeg } from '../utilities/obstacleCalculator.js'
+import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda } from '../utilities/limits.js'
 
 const round = (m) => Math.round(m)
+const toFeet = (m) => Math.round(m / 0.3048)
+
+// What the pilot measured: the inclination (work out the height) or the height (work out the inclination)
+const INPUT_MODES = [
+  { id: 'inclination', label: 'Measured inclination' },
+  { id: 'height', label: 'Measured height' },
+]
 
 // Card colour: red when the obstacle uses up the whole runway, amber when a displacement is needed, otherwise green
 const cardClass = (remaining, displaced) => {
@@ -77,7 +84,13 @@ function Obstacle() {
   // TORA, TODA and LDA all start from the surveyed length
   const [surveyedLength, setSurveyedLength] = useState(1000)
   const [distance, setDistance] = useState(400)
-  const [inclination, setInclination] = useState(1)
+  const [inputMode, setInputMode] = useState('inclination')
+  const [measuredInclination, setMeasuredInclination] = useState(1)
+  const [measuredHeight, setMeasuredHeight] = useState(7)
+
+  // In height mode the inclination is worked out from the height and distance
+  const inclination =
+    inputMode === 'height' ? percentToDeg((measuredHeight / distance) * 100) : measuredInclination
 
   let result = null
   let error = null
@@ -119,6 +132,19 @@ function Obstacle() {
 
         <fieldset className="input-group input-group--conditions">
           <legend>Obstacle</legend>
+          <div className="mode-switch" role="group" aria-label="Obstacle measurement">
+            {INPUT_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className="mode-switch-option"
+                aria-pressed={inputMode === mode.id}
+                onClick={() => setInputMode(mode.id)}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
           <div className="fields">
             <SelectField
               id="obstacle-distance"
@@ -128,21 +154,38 @@ function Obstacle() {
               options={OBSTACLE_DISTANCES}
               onChange={setDistance}
             />
-            <SelectField
-              id="obstacle-inclination"
-              label="Inclination to top of obstacle"
-              value={inclination}
-              options={OBSTACLE_INCLINATIONS}
-              onChange={setInclination}
-            />
+            {inputMode === 'inclination' ? (
+              <SelectField
+                id="obstacle-inclination"
+                label="Inclination to top of obstacle"
+                value={measuredInclination}
+                options={OBSTACLE_INCLINATIONS}
+                onChange={setMeasuredInclination}
+              />
+            ) : (
+              <SelectField
+                id="obstacle-height"
+                label="Height of obstacle"
+                unit="m"
+                value={measuredHeight}
+                options={OBSTACLE_HEIGHTS}
+                onChange={setMeasuredHeight}
+              />
+            )}
           </div>
           {result && (
             <p className="obstacle-height" aria-live="polite">
-              Obstacle height: <strong>{result.height.toFixed(1)} m</strong>
-              <span className="obstacle-height-feet">
-                {' '}
-                ({Math.round(result.height / 0.3048)} ft)
-              </span>
+              {inputMode === 'inclination' ? (
+                <>
+                  Obstacle height: <strong>{result.height.toFixed(1)} m</strong>
+                  <span className="obstacle-height-secondary"> ({toFeet(result.height)} ft)</span>
+                </>
+              ) : (
+                <>
+                  Inclination: <strong>{inclination.toFixed(1)}°</strong>
+                  <span className="obstacle-height-secondary"> ({degToPercent(inclination).toFixed(1)}%)</span>
+                </>
+              )}
             </p>
           )}
         </fieldset>

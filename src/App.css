@@ -693,7 +693,7 @@
   font-size: 1.25rem;
 }
 
-.obstacle-height-feet {
+.obstacle-height-secondary {
   font-size: 1.25rem;
   opacity: 0.75;
 }
@@ -770,4 +770,39 @@
   margin: 0;
   font-size: 2rem;
   font-weight: 800;
+}
+
+/* Obstacle tab: left/right switch between measuring the inclination or the height */
+.mode-switch {
+  display: flex;
+  clear: both;
+  margin-bottom: 0.75rem;
+  border: 2px solid var(--color-theme);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-switch-option {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background-color: #fff;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-theme);
+  cursor: pointer;
+}
+
+.mode-switch-option + .mode-switch-option {
+  border-left: 2px solid var(--color-theme);
+}
+
+.mode-switch-option[aria-pressed='true'] {
+  background-color: var(--color-theme);
+  color: #fff;
+}
+
+.mode-switch-option:focus-visible {
+  outline: 2px solid var(--color-theme);
+  outline-offset: 2px;
 }
