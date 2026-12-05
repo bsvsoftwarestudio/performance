@@ -65,7 +65,7 @@ function Landing({ lda, pressureAltitude, slopePercent, applyWindFactors }) {
     : [
         {
           id: 'normal',
-          title: 'Normal landing',
+          title: 'Normal landing (50 ft over the threshold)',
           tableLabel: 'Landing distance (table)',
           table: landingDistance.landingDistance,
           label: 'Landing distance from 50 ft',
@@ -256,6 +256,20 @@ function Landing({ lda, pressureAltitude, slopePercent, applyWindFactors }) {
           <div className="verdict-speeds">
             <SpeedGrid weight={weight} speeds={speeds} />
           </div>
+        </div>
+      )}
+      {/* No landing check passed: do not land, like the take-off "Do not take off" card */}
+      {!error && !verdict && (
+        <div className="check verdict check--fail" role="status" aria-live="polite">
+          <p className="verdict-title">Do not land</p>
+          <p className="check-status">Performance requirements not met:</p>
+          <ul className="check-breakdown">
+            {checks.map((check) => (
+              <li key={check.id}>
+                {check.title}: {check.label.toLowerCase()} is greater than 70% of LDA
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {!error &&

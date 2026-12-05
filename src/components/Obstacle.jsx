@@ -3,9 +3,9 @@ import SelectField from './SelectField.jsx'
 import ModeSwitch from './ModeSwitch.jsx'
 import SlopeConverter from './SlopeConverter.jsx'
 import ResultTile from './ResultTile.jsx'
-import { calculateObstacleDisplacement, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
+import { calculateObstacle, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
 import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
-import { TODA_MAX_FACTOR, usableToda } from '../utilities/limits.js'
+import { TODA_MAX_FACTOR } from '../utilities/limits.js'
 
 const round = (m) => Math.round(m)
 const toFeet = (m) => Math.round(m / 0.3048)
@@ -99,45 +99,26 @@ function Obstacle({ obstacleInputs, onObstacleInputChange }) {
   let result = null
   let error = null
   try {
-    result = calculateObstacleDisplacement(distance, inclination)
+    result = calculateObstacle(obstacleInputs)
   } catch (e) {
     error = e.message
   }
 
   const takeoff = result?.takeoff
   const takeoffDisplacement = takeoff ? round(takeoff.displacement) : null
-  const takeoffClearway = takeoff ? round(takeoff.clearway) : null
   // Displaced: TORA shortened and TODA = TORA (no clearway). Otherwise TORA unchanged and TODA = TORA + clearway
   const obstacleTora = takeoff ? surveyedLength - takeoffDisplacement : null
-  // TODA with the clearway is limited to TORA x 1.5
-  const unlimitedToda = takeoff ? obstacleTora + takeoffClearway : null
-  const obstacleToda = takeoff ? usableToda(obstacleTora, unlimitedToda) : null
-  const todaLimited = takeoff && obstacleToda < unlimitedToda
+  // TODA cannot be more than TORA x 1.5, so the clearway is capped at 50% of TORA (the surveyed length)
+  const calculatedClearway = takeoff ? round(takeoff.clearway) : null
+  const maxClearway = takeoff ? Math.floor(obstacleTora * (TODA_MAX_FACTOR - 1)) : null
+  const takeoffClearway = takeoff ? Math.min(calculatedClearway, maxClearway) : null
+  const clearwayCapped = takeoff && calculatedClearway > maxClearway
+  const obstacleToda = takeoff ? obstacleTora + takeoffClearway : null
 
   return (
     <section className="phase">
       <div className="input-groups">
-        {/* Left column: airstrip dimensions with the degrees/percent converter underneath */}
-        <div className="input-column">
-          <fieldset className="input-group input-group--dimensions">
-            <legend>Airstrip dimensions</legend>
-            <div className="fields">
-              <SelectField
-                id="obstacle-surveyed-length"
-                label="Surveyed length"
-                unit="m"
-                value={surveyedLength}
-                options={RUNWAY_DISTANCES}
-                onChange={setSurveyedLength}
-              />
-            </div>
-            <p className="check-note">
-              TORA, TODA and LDA are calculated from the surveyed length
-            </p>
-          </fieldset>
-          <SlopeConverter />
-        </div>
-
+        {/* Obstacle first: top left on wide screens and the top card when the cards stack */}
         <fieldset className="input-group input-group--conditions input-group--with-result">
           <legend>Obstacle</legend>
           <ModeSwitch label="Obstacle measurement" modes={INPUT_MODES} value={inputMode} onChange={setInputMode} />
@@ -184,6 +165,27 @@ function Obstacle({ obstacleInputs, onObstacleInputChange }) {
               />
             ))}
         </fieldset>
+
+        {/* Airstrip dimensions with the degrees/percent converter underneath: right on wide screens, below the obstacle when stacked */}
+        <div className="input-column">
+          <fieldset className="input-group input-group--dimensions">
+            <legend>Airstrip dimensions</legend>
+            <div className="fields">
+              <SelectField
+                id="obstacle-surveyed-length"
+                label="Surveyed length"
+                unit="m"
+                value={surveyedLength}
+                options={RUNWAY_DISTANCES}
+                onChange={setSurveyedLength}
+              />
+            </div>
+            <p className="check-note">
+              TORA, TODA and LDA are calculated from the surveyed length
+            </p>
+          </fieldset>
+          <SlopeConverter />
+        </div>
       </div>
 
       {error ? (
@@ -213,6 +215,11 @@ function Obstacle({ obstacleInputs, onObstacleInputChange }) {
                 <div>
                   <dt>Clearway</dt>
                   <dd>{takeoffClearway} m</dd>
+                  {clearwayCapped && (
+                    <dd className="check-formula">
+                      Capped at 50% of {surveyedLength} m (calculated {calculatedClearway} m)
+                    </dd>
+                  )}
                 </div>
               </dl>
             )}
@@ -241,9 +248,7 @@ function Obstacle({ obstacleInputs, onObstacleInputChange }) {
                       value: obstacleToda,
                       formula: takeoff.displacementRequired
                         ? 'TODA = TORA'
-                        : todaLimited
-                          ? `Limit ${TODA_MAX_FACTOR} × ${obstacleTora} m`
-                          : `${obstacleTora} m + ${takeoffClearway} m`,
+                        : `${obstacleTora} m + ${takeoffClearway} m`,
                     },
                   ]}
                 />

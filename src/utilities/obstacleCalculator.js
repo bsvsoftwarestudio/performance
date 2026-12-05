@@ -31,6 +31,8 @@ const percentToDeg = (pct) => rad2deg(Math.atan(pct / 100));
  * @param {number} [options.tan5=0.05]            5% obstacle gradient (take-off and OPS C landing)
  * @param {number} [options.tan35=0.035]          3.5% OPS B landing approach gradient
  * @param {number} [options.tan25=0.025]          2.5% clearway gradient
+ * @param {number} [options.height]               Measured obstacle height (m). When given it is used
+ *                                                instead of working the height out from the inclination.
  */
 function calculateObstacleDisplacement(distance, inclination, options = {}) {
   const {
@@ -38,15 +40,18 @@ function calculateObstacleDisplacement(distance, inclination, options = {}) {
     tan5 = 0.05,
     tan35 = 0.035,
     tan25 = 0.025,
+    height: measuredHeight,
   } = options;
  
   if (!(distance > 0)) throw new Error("Distance must be a positive number (m).");
-  if (!(inclination >= -5 && inclination < 90)) throw new Error("Inclination must be between -5 and 90 degrees.");
+  if (measuredHeight === undefined && !(inclination >= -5 && inclination < 90))
+    throw new Error("Inclination must be between -5 and 90 degrees.");
+  if (measuredHeight !== undefined && !(measuredHeight >= 0)) throw new Error("Height must be zero or a positive number (m).");
  
   const round = (x) => Math.round(x);
  
-  // Obstacle height (E7)
-  const height = distance * Math.tan(deg2rad(inclination));
+  // Obstacle height (E7): as measured, or from the inclination and distance
+  const height = measuredHeight ?? distance * Math.tan(deg2rad(inclination));
  
   // ---------- Take-off: OPS C 6.1.5 ----------
   // 5% line from the top of the obstacle down to runway level.
@@ -138,9 +143,16 @@ const DEFAULT_OBSTACLE_INPUTS = {
 const obstacleInclination = ({ distance, inputMode, measuredInclination, measuredHeight }) =>
   inputMode === "height" ? percentToDeg((measuredHeight / distance) * 100) : measuredInclination;
 
+/** Displacements for the obstacle inputs: a measured height is used as is, otherwise the inclination. */
+const calculateObstacle = (inputs, options = {}) =>
+  inputs.inputMode === "height"
+    ? calculateObstacleDisplacement(inputs.distance, obstacleInclination(inputs), { ...options, height: inputs.measuredHeight })
+    : calculateObstacleDisplacement(inputs.distance, inputs.measuredInclination, options);
+
 export {
   DEFAULT_OBSTACLE_INPUTS,
   obstacleInclination,
+  calculateObstacle,
   calculateObstacleDisplacement,
   calculateGoverningObstacle,
   degToPercent,
