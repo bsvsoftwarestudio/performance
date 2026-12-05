@@ -8,7 +8,7 @@ import C208B_Corrections from '../utilities/corrections.js'
 import C208B_Speeds from '../utilities/speeds.js'
 import OpsBClimbCard from './OpsBClimbCard.jsx'
 import { calculateTakeoffRun } from '../utilities/takeoffRun.js'
-import { calculateObstacleDisplacement, obstacleInclination } from '../utilities/obstacleCalculator.js'
+import { calculateObstacle } from '../utilities/obstacleCalculator.js'
 import { range } from '../utilities/range.js'
 import { TEMPERATURES, WINDS } from '../utilities/options.js'
 import { TODA_MAX_FACTOR, usableToda as limitToda } from '../utilities/limits.js'
@@ -81,7 +81,7 @@ function TakeOff({
   // Always shown (whatever the verdict) whenever TORR can be calculated.
   let obstacleHeight = null
   try {
-    obstacleHeight = calculateObstacleDisplacement(obstacleInputs.distance, obstacleInclination(obstacleInputs)).height
+    obstacleHeight = calculateObstacle(obstacleInputs).height
   } catch {
     obstacleHeight = null
   }

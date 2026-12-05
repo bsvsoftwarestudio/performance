@@ -3,7 +3,7 @@ import SelectField from './SelectField.jsx'
 import ModeSwitch from './ModeSwitch.jsx'
 import SlopeConverter from './SlopeConverter.jsx'
 import ResultTile from './ResultTile.jsx'
-import { calculateObstacleDisplacement, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
+import { calculateObstacle, degToPercent, obstacleInclination } from '../utilities/obstacleCalculator.js'
 import { OBSTACLE_DISTANCES, OBSTACLE_HEIGHTS, OBSTACLE_INCLINATIONS, RUNWAY_DISTANCES } from '../utilities/options.js'
 import { TODA_MAX_FACTOR } from '../utilities/limits.js'
 
@@ -99,7 +99,7 @@ function Obstacle({ obstacleInputs, onObstacleInputChange }) {
   let result = null
   let error = null
   try {
-    result = calculateObstacleDisplacement(distance, inclination)
+    result = calculateObstacle(obstacleInputs)
   } catch (e) {
     error = e.message
   }
